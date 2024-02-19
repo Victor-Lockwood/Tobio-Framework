@@ -15,7 +15,7 @@ GPT_BASE_URL = "https://api.openai.com/v1"
 GPT_TOKEN = os.getenv("TOBIO")
 
 chat = OpenAIModels.Chat(max_tokens=100)
-chat.messages = [{"role": "system", "content": "You are a robot named Tobio."},
+chat.messages = [{"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you REALLY want to say more."},
                  {"role": "user", "content": "Tell me something cool."}]
 
 data = json.dumps(chat, cls=OpenAIModels.ModelJsonEncoder)

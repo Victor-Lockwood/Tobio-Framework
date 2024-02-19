@@ -10,7 +10,7 @@ class Completion:
 
 
 class Chat:
-    def __init__(self, model="gpt-4-1106-preview", temperature=1, top_p=1, n=1, stream=False, max_tokens=250, presence_penalty=0, frequency_penalty=0):
+    def __init__(self, model="gpt-4-1106-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250, presence_penalty=0, frequency_penalty=0):
         self.model = model
         self.temperature = temperature
         self.top_p = top_p
