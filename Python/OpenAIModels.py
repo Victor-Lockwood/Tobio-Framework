@@ -1,4 +1,8 @@
+import json
 from json import JSONEncoder
+
+import requests
+from naoqi import ALProxy
 
 # Body for a completion request.
 class Completion:
@@ -10,7 +14,10 @@ class Completion:
 
 
 class Chat:
+
+    # Constructor.  Most stuff is defaulted.
     def __init__(self, model="gpt-4-1106-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250, presence_penalty=0, frequency_penalty=0):
+        self.messages = None
         self.model = model
         self.temperature = temperature
         self.top_p = top_p
@@ -19,6 +26,34 @@ class Chat:
         self.max_tokens = max_tokens
         self.presence_penalty = presence_penalty
         self.frequency_penalty = frequency_penalty
+
+    # Make Tobio say something from GPT.
+    # TODO: Add parameters for input text
+    # TODO: Cache responses for context window.
+    def talk(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, debug):
+        data = json.dumps(self, cls=ModelJsonEncoder)
+        r = requests.post(GPT_BASE_URL + "/chat/completions",
+                          data=data,
+                          headers={'Authorization': 'Bearer ' + GPT_TOKEN,
+                                   'Content-Type': 'application/json'})
+
+        response = json.loads(r.content)
+
+        # Yucky but what're you gonna do
+        final_response = response["choices"][0]["message"]["content"].encode('ascii', 'ignore')
+        print(final_response)
+
+        # Set the proxies for working with the robot
+        # ALTextToSpeech for speaking, ALMotion for moving
+        # tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
+        # tts.say(final_response)
+
+        # Add the new message into the list if we aren't in debug
+        # This is to save on tokens for testing.
+        if not debug:
+            new_message = {"role": "assistant", "content": final_response}
+            self.messages.append(new_message)
+
 
 # Need this to pass into json.dumps() to get JSON version of our objects
 class ModelJsonEncoder(JSONEncoder):
