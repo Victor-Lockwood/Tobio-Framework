@@ -5,7 +5,7 @@ import os
 if __name__ == '__main__':
     print(sys.version)
     model = whisper.load_model("base", device="cuda")
-    path = os.path.join(os.getcwd(), "GLaDOS.mp3")
+    path = os.path.join(os.getcwd(), "GLaDOS.wav")
     result = model.transcribe(path)
     f = open("transcription.txt", "w")
     transcription = result["text"]

@@ -4,6 +4,7 @@ from json import JSONEncoder
 import requests
 from naoqi import ALProxy
 
+
 # Body for a completion request.
 class Completion:
     def __init__(self, prompt, temperature=0.7, max_tokens=250, model="gpt-4-1106-preview"):
@@ -16,7 +17,8 @@ class Completion:
 class Chat:
 
     # Constructor.  Most stuff is defaulted.
-    def __init__(self, model="gpt-4-1106-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250, presence_penalty=0, frequency_penalty=0):
+    def __init__(self, model="gpt-4-1106-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250,
+                 presence_penalty=0, frequency_penalty=0):
         self.messages = None
         self.model = model
         self.temperature = temperature
@@ -30,7 +32,7 @@ class Chat:
     # Make Tobio say something from GPT.
     # TODO: Add parameters for input text
     # TODO: Cache responses for context window.
-    def talk(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, debug):
+    def talk(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, retain_context):
         data = json.dumps(self, cls=ModelJsonEncoder)
         r = requests.post(GPT_BASE_URL + "/chat/completions",
                           data=data,
@@ -50,7 +52,7 @@ class Chat:
 
         # Add the new message into the list if we aren't in debug
         # This is to save on tokens for testing.
-        if not debug:
+        if not retain_context:
             new_message = {"role": "assistant", "content": final_response}
             self.messages.append(new_message)
 
