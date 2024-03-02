@@ -37,25 +37,23 @@ class SpeechDetectorModule(ALModule):
         # Set up recorder
         self.recorder = ALProxy("ALAudioDevice")
         self.tts = ALProxy("ALTextToSpeech")
-        self.asr = ALProxy("ALSpeechRecognition")
-        self.asr.setVocabulary = (["okay", "tobio", "nao", "hey", "test"], True)
-        self.asr.subscribe("Test")
 
         # Like and subscribe
         global memory
         memory = ALProxy("ALMemory")
-        memory.subscribeToEvent("SpeechDetected", "SpeechDetector", "onSpeechDetected")
-        self.tts.say("Initialized")
+        memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
+        print("Speech detector initialized.")
 
     def onSpeechDetected(self, *_args):
         """
         Detect some speech and record it.
         """
 
-        self.tts.say("Speech detected.")
-
         global isRecording
         global isDetecting
+
+        # self.tts.say("Speech detected.")
+        print("Speech detected. isRecording: " + str(isRecording))
 
         isDetecting = True
 
@@ -65,7 +63,8 @@ class SpeechDetectorModule(ALModule):
 
         path = "/home/nao/test.wav"
 
-        self.tts.say("Starting recording")
+        # self.tts.say("Starting recording")
+        print("Starting recording")
         self.recorder.startMicrophonesRecording(path)
 
         # Give the event another chance to run
@@ -76,10 +75,11 @@ class SpeechDetectorModule(ALModule):
         self.recorder.stopMicrophonesRecording()
         isRecording = False
         global memory
-        memory.unsubscribeToEvent("SpeechDetected", "SpeechDetector")
+        memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
         # TODO: Process audio here, have Python 3 script do the heavy lifting with retrieving the file/transcribing
-        self.tts.say("All done recording, saved to " + path)
-        memory.subscribeToEvent("SpeechDetected", "SpeechDetector", "onSpeechDetected")
+        # self.tts.say("All done recording, saved to " + path)
+        print("All done recording, saved to " + path)
+        memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
 
 
 def test_main():
