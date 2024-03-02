@@ -47,8 +47,8 @@ class Chat:
 
         # Set the proxies for working with the robot
         # ALTextToSpeech for speaking, ALMotion for moving
-        # tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
-        # tts.say(final_response)
+        tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
+        tts.say(final_response)
 
         # Add the new message into the list if we aren't in debug
         # This is to save on tokens for testing.
