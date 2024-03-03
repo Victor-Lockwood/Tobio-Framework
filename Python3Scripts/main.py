@@ -11,6 +11,7 @@ ROBOT_FILE_PATH = "/home/nao/test.wav"
 # Referred to here for getting the sound file:
 # https://stackoverflow.com/questions/76490223/accessing-data-from-the-nao-robot-in-python
 
+# TODO: Rename the sound file on both ends.
 if __name__ == '__main__':
     # Get the file
     local_path = os.getcwd() + "\\test.wav"
