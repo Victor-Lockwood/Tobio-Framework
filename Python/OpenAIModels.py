@@ -17,7 +17,7 @@ class Completion:
 class Chat:
 
     # Constructor.  Most stuff is defaulted.
-    def __init__(self, model="gpt-4-1106-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250,
+    def __init__(self, model="gpt-4-vision-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250,
                  presence_penalty=0, frequency_penalty=0):
         self.messages = None
         self.model = model

@@ -4,7 +4,6 @@ import os
 import paramiko
 
 ROBOT_IP = "Tobio.local"
-ROBOT_PORT = 9559
 ROBOT_PASS = os.getenv("TOBIO_PASS")
 ROBOT_FILE_PATH = "/home/nao/test.wav"
 

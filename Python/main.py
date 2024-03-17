@@ -7,6 +7,8 @@ import OpenAIModels
 import os
 import subprocess
 
+import robot_functions
+
 # Robot vars
 ROBOT_IP = "Tobio.local"
 ROBOT_PORT = 9559
@@ -76,16 +78,14 @@ class SpeechDetectorModule(ALModule):
         isRecording = False
 
         global memory
+        # Unsubscribe so we don't have this running twice at once
         memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
-        # TODO: Process audio here, have Python 3 script do the heavy lifting with retrieving the file/transcribing
+
+        # Process audio
         script_path = os.path.join(os.getcwd(), '../Python3Scripts/main.py')
         exit_code = subprocess.call(['python3', script_path], shell=True)
 
         global chat
-        chat.messages = []
-        chat.messages.append(
-            {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
-                                          "REALLY want to say more."})
 
         f = open("transcription.txt")
         lines = f.readlines()
@@ -97,17 +97,49 @@ class SpeechDetectorModule(ALModule):
 
         chat.messages.append({"role": "user", "content": user_message})
         chat.talk(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
-                  retain_context=False)
+                  retain_context=True)
 
         print("All done recording, saved to " + path)
         memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
 
+
 def test_main():
-    foo = "bar"
+    chat.messages = []
+    chat.messages.append(
+        {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
+                                      "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
+                                      "controlled environment."})
+
+    encoded_image = robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT)
+    print("Image taken.")
+
+    url = "data:image/jpeg;base64," + encoded_image
+
+    image_message = {
+        "role": "user",
+        "content": [
+            # {"type": "text", "text": "This is the robot's (your body's) current view.  What would you like to do in here?"},
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": url
+                }
+            }
+        ]
+    }
+
+    chat.messages.append(image_message)
+    chat.talk(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
+              retain_context=False)
+
 
 def main():
-    """Test in here so you don't break anything.
-    Should I do branching instead?  Maybe, but I hate dealing with branches so bear with me."""
+    chat.messages = []
+    chat.messages.append(
+        {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
+                                      "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
+                                      "controlled environment."})
+
     broker = ALBroker("broker", "0.0.0.0", 0, ROBOT_IP, ROBOT_PORT)
     global SpeechDetector
     SpeechDetector = SpeechDetectorModule("SpeechDetector")
