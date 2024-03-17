@@ -29,4 +29,6 @@ if __name__ == '__main__':
     transcription = result["text"]
     f.write(transcription)
     print(transcription)
+    f.close()
+    ssh.close()
 

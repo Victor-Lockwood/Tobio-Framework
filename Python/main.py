@@ -102,8 +102,10 @@ class SpeechDetectorModule(ALModule):
         print("All done recording, saved to " + path)
         memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
 
-
 def test_main():
+    foo = "bar"
+
+def main():
     """Test in here so you don't break anything.
     Should I do branching instead?  Maybe, but I hate dealing with branches so bear with me."""
     broker = ALBroker("broker", "0.0.0.0", 0, ROBOT_IP, ROBOT_PORT)
@@ -121,5 +123,5 @@ def test_main():
 
 
 if __name__ == "__main__":
-    # main()
     test_main()
+    # main()
