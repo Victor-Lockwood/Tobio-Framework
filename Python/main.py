@@ -12,18 +12,18 @@ import robot_functions
 # Robot vars
 ROBOT_IP = "Tobio.local"
 ROBOT_PORT = 9559
+memory = None
+SpeechDetector = None
 
 # GPT vars
 GPT_BASE_URL = "https://api.openai.com/v1"
 GPT_TOKEN = os.getenv("TOBIO")
 
-# Speech.talk(GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT)
-
+# State variables
 isRecording = False
 isDetecting = False
-
-memory = None
-SpeechDetector = None
+eventOccurred = False
+transcriptionToSend = False
 chat = OpenAIModels.Chat(max_tokens=100)
 
 
@@ -53,13 +53,15 @@ class SpeechDetectorModule(ALModule):
 
         global isRecording
         global isDetecting
+        global eventOccurred
+        global transcriptionToSend
+
+        isDetecting = True
 
         # self.tts.say("Speech detected.")
         print("Speech detected. isRecording: " + str(isRecording))
 
-        isDetecting = True
-
-        if isRecording:
+        if isRecording or eventOccurred:
             return
         isRecording = True
 
@@ -75,7 +77,6 @@ class SpeechDetectorModule(ALModule):
             time.sleep(2)
 
         self.recorder.stopMicrophonesRecording()
-        isRecording = False
 
         global memory
         # Unsubscribe so we don't have this running twice at once
@@ -85,69 +86,69 @@ class SpeechDetectorModule(ALModule):
         script_path = os.path.join(os.getcwd(), '../Python3Scripts/main.py')
         exit_code = subprocess.call(['python3', script_path], shell=True)
 
-        global chat
-
-        f = open("transcription.txt")
-        lines = f.readlines()
-
-        user_message = ""
-
-        for line in lines:
-            user_message += line
-
-        chat.messages.append({"role": "user", "content": user_message})
-        chat.talk(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
-                  retain_context=True)
-
         print("All done recording, saved to " + path)
         memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
+        isRecording = False
+        eventOccurred = True
+        transcriptionToSend = True
 
 
 def test_main():
+    global chat
     chat.messages = []
     chat.messages.append(
         {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
                                       "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
                                       "controlled environment."})
 
-    encoded_image = robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT)
-    print("Image taken.")
+    # TODO: Move this to the take_picture method in robot_functions
+    encoded_image = robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat)
 
-    url = "data:image/jpeg;base64," + encoded_image
-
-    image_message = {
-        "role": "user",
-        "content": [
-            # {"type": "text", "text": "This is the robot's (your body's) current view.  What would you like to do in here?"},
-            {
-                "type": "image_url",
-                "image_url": {
-                    "url": url
-                }
-            }
-        ]
-    }
-
-    chat.messages.append(image_message)
-    chat.talk(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
-              retain_context=False)
+    chat.sendToGpt(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
+                   retain_context=False)
 
 
 def main():
+    global chat
+
     chat.messages = []
     chat.messages.append(
         {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
                                       "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
-                                      "controlled environment."})
+                                      "controlled environment."
+        }
+    )
 
     broker = ALBroker("broker", "0.0.0.0", 0, ROBOT_IP, ROBOT_PORT)
+
     global SpeechDetector
     SpeechDetector = SpeechDetectorModule("SpeechDetector")
 
-    # Snagged from the docs
+    global eventOccurred
+    global transcriptionToSend
+
+    # Event loop
     try:
         while True:
+            if eventOccurred:
+                if transcriptionToSend:
+                    global memory
+                    # Unsubscribe so we don't have this running twice at once
+                    memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
+
+                    robot_functions.transcribe_audio(chat)
+
+                    transcriptionToSend = False
+                    memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
+
+                print("Event occurred: " + str(eventOccurred))
+                encoded_image = robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat)
+                chat.sendToGpt(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
+                               retain_context=True)
+                eventOccurred = False
+
             time.sleep(1)
+
     except KeyboardInterrupt:
         print("Interrupted by user, shutting down")
         broker.shutdown()
@@ -155,5 +156,5 @@ def main():
 
 
 if __name__ == "__main__":
-    test_main()
-    # main()
+    # test_main()
+    main()

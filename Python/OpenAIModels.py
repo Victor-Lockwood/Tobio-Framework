@@ -30,9 +30,7 @@ class Chat:
         self.frequency_penalty = frequency_penalty
 
     # Make Tobio say something from GPT.
-    # TODO: Add parameters for input text
-    # TODO: Cache responses for context window.
-    def talk(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, retain_context):
+    def sendToGpt(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, retain_context):
         data = json.dumps(self, cls=ModelJsonEncoder)
         r = requests.post(GPT_BASE_URL + "/chat/completions",
                           data=data,
