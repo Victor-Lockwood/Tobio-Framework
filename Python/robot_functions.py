@@ -5,7 +5,7 @@ import subprocess
 from naoqi import ALProxy
 
 
-def take_picture(ROBOT_IP, ROBOT_PORT, chat):
+def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
     camera = ALProxy("ALPhotoCapture", ROBOT_IP, ROBOT_PORT)
     tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
     camera.setResolution(2)
@@ -25,7 +25,7 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat):
     image_message = {
         "role": "user",
         "content": [
-            # {"type": "text", "text": "This is the robot's (your body's) current view.  What would you like to do in here?"},
+            {"type": "text", "text": message},
             {
                 "type": "image_url",
                 "image_url": {
@@ -39,7 +39,7 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat):
 
     return encoded_image
 
-def transcribe_audio(chat):
+def transcribe_audio():
     f = open("transcription.txt")
     lines = f.readlines()
 
@@ -48,4 +48,4 @@ def transcribe_audio(chat):
     for line in lines:
         user_message += line
 
-    chat.messages.append({"role": "user", "content": user_message})
+    return user_message

@@ -20,7 +20,27 @@ class Chat:
     def __init__(self, model="gpt-4-vision-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250,
                  presence_penalty=0, frequency_penalty=0):
         self.messages = None
+    #     self.tools = [
+    #     {
+    #         "type": "function",
+    #         "function": {
+    #             "name": "talkAboutPicture",
+    #             "description": "Tell me about a picture",
+    #             "parameters": {
+    #                 "type": "object",
+    #                 "properties": {
+    #                     "verbalOutput": {
+    #                         "type": "string",
+    #                         "description": "What you want to say",
+    #                     }
+    #                 },
+    #                 "required": ["verbalOutput"],
+    #             },
+    #         },
+    #     }
+    # ]
         self.model = model
+        #self.tool_choice = "auto" #{"type": "function", "function": {"name": "speak"}}
         self.temperature = temperature
         self.top_p = top_p
         self.n = n
@@ -40,6 +60,7 @@ class Chat:
         response = json.loads(r.content)
 
         # Yucky but what're you gonna do
+        # TODO: Handle case where he chooses a tool to use
         final_response = response["choices"][0]["message"]["content"].encode('ascii', 'ignore')
         print(final_response)
 

@@ -130,19 +130,20 @@ def main():
     # Event loop
     try:
         while True:
+            userMessage = ""
             if eventOccurred:
                 if transcriptionToSend:
                     global memory
                     # Unsubscribe so we don't have this running twice at once
                     memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
 
-                    robot_functions.transcribe_audio(chat)
+                    userMessage = robot_functions.transcribe_audio()
 
                     transcriptionToSend = False
                     memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
 
                 print("Event occurred: " + str(eventOccurred))
-                encoded_image = robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat)
+                robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat, message=userMessage)
                 chat.sendToGpt(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
                                retain_context=True)
                 eventOccurred = False
