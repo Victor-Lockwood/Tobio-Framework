@@ -4,17 +4,15 @@ import sys
 import json
 from openai import OpenAI
 
-GPT_BASE_URL = "https://api.openai.com/v1"
-GPT_TOKEN = os.getenv("TOBIO")
-GPT_MODEL = "gpt-4-1106-vision-preview"
-
-json_file = 'conversation.json'
-message = 'Not interested in the image, just showing you that as your current view.  Know anything cool?'
-
-send_image = True
-n_images = 2
-
 if __name__ == '__main__':
+    GPT_TOKEN = os.getenv("TOBIO")
+    GPT_MODEL = "gpt-4-1106-vision-preview"
+
+    json_file = 'conversation.json'
+    message = 'Not interested in the image, just showing you that as your current view.  Know anything cool?'
+
+    send_image = True
+    n_images = 2
     client = OpenAI(api_key=GPT_TOKEN)
 
     # First arg is the script name
@@ -32,27 +30,27 @@ if __name__ == '__main__':
     f = open(json_file, 'r+')
     data = json.load(f)
 
-    message_to_send = {"role": "user", "content": message}
-
-    if send_image:
-        # Get the base64 encoded image
-        with open("capture.jpg", "rb") as image:
-            encoded_image = base64.b64encode(image.read()).decode("ascii")
-
-        image_url = "data:image/jpeg;base64," + encoded_image
-
-        message_to_send = {
-            "role": "user",
-            "content": [
-                {"type": "text", "text": message},
-                {
-                    "type": "image_url",
-                    "image_url": image_url
-                }
-            ]
-        }
-
-    data.append(message_to_send)
+    # message_to_send = {"role": "user", "content": message}
+    #
+    # if send_image:
+    #     # Get the base64 encoded image
+    #     with open("capture.jpg", "rb") as image:
+    #         encoded_image = base64.b64encode(image.read()).decode("ascii")
+    #
+    #     image_url = "data:image/jpeg;base64," + encoded_image
+    #
+    #     message_to_send = {
+    #         "role": "user",
+    #         "content": [
+    #             {"type": "text", "text": message},
+    #             {
+    #                 "type": "image_url",
+    #                 "image_url": image_url
+    #             }
+    #         ]
+    #     }
+    #
+    # data.append(message_to_send)
     data_to_send = data.copy()
 
     # Clean out images from our data to send if specified
@@ -77,8 +75,11 @@ if __name__ == '__main__':
 
     data.append({"role": "assistant", "content": agent_message})
 
-    print(agent_message)
+    sys.stdout.write(agent_message)
 
     f.seek(0)
+    f.truncate()
     json.dump(data, f, indent=1)
     f.close()
+
+    sys.exit(0)

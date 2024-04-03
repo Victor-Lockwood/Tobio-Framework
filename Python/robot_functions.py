@@ -22,7 +22,6 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
 
     url = "data:image/jpeg;base64," + encoded_image
 
-    # TODO: Add option to only save n number of images
     image_message = {
         "role": "user",
         "content": [
@@ -30,9 +29,6 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
             {
                 "type": "image_url",
                 "image_url": url
-                # "image_url": {
-                #     "url": url
-                # }
             }
         ]
     }

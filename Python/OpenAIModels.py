@@ -1,4 +1,6 @@
 import json
+import os
+import subprocess
 from json import JSONEncoder
 
 import requests
@@ -51,23 +53,32 @@ class Chat:
 
     # Make Tobio say something from GPT.
     def sendToGpt(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, retain_context):
-        data = json.dumps(self, cls=ModelJsonEncoder)
-        r = requests.post(GPT_BASE_URL + "/chat/completions",
-                          data=data,
-                          headers={'Authorization': 'Bearer ' + GPT_TOKEN,
-                                   'Content-Type': 'application/json'})
+        data = self.messages #json.dumps(self, cls=ModelJsonEncoder)
+        # r = requests.post(GPT_BASE_URL + "/chat/completions",
+        #                   data=data,
+        #                   headers={'Authorization': 'Bearer ' + GPT_TOKEN,
+        #                            'Content-Type': 'application/json'})
+        #
+        # response = json.loads(r.content)
+        #
+        # # Yucky but what're you gonna do
+        # # TODO: Handle case where he chooses a tool to use
+        # final_response = response["choices"][0]["message"]["content"].encode('ascii', 'ignore')
 
-        response = json.loads(r.content)
+        f = open('conversation.json', 'r+')
+        f.seek(0)
+        f.truncate()
+        json.dump(data, f, indent=1)
+        f.close()
 
-        # Yucky but what're you gonna do
-        # TODO: Handle case where he chooses a tool to use
-        final_response = response["choices"][0]["message"]["content"].encode('ascii', 'ignore')
+        script_path = os.path.join(os.getcwd(), '../Python3Scripts/gpt_handler.py')
+        final_response = subprocess.check_output(['python3', script_path], shell=True)
         print(final_response)
 
-        # Set the proxies for working with the robot
-        # ALTextToSpeech for speaking, ALMotion for moving
-        tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
-        tts.say(final_response)
+        # # Set the proxies for working with the robot
+        # # ALTextToSpeech for speaking, ALMotion for moving
+        # tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
+        # tts.say(final_response)
 
         # Add the new message into the list if we aren't in debug
         # This is to save on tokens for testing.

@@ -140,7 +140,21 @@ def main():
         broker.shutdown()
         sys.exit(0)
 
+def main_test():
+    chat.messages = []
+    chat.messages.append(
+        {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
+                                      "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
+                                      "controlled environment."
+         }
+    )
+    chat.messages.append(
+        {"role": "user", "content": "Hi!"}
+    )
+
+    chat.sendToGpt("","","", "",True)
+
 
 if __name__ == "__main__":
-    # test_main()
     main()
+    # main_test()
