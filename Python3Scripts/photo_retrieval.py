@@ -1,6 +1,5 @@
 import shutil
 
-import whisper
 from datetime import datetime
 import os
 import paramiko

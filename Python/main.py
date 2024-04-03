@@ -93,21 +93,6 @@ class SpeechDetectorModule(ALModule):
         transcriptionToSend = True
 
 
-def test_main():
-    global chat
-    chat.messages = []
-    chat.messages.append(
-        {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
-                                      "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
-                                      "controlled environment."})
-
-    # TODO: Move this to the take_picture method in robot_functions
-    encoded_image = robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat)
-
-    chat.sendToGpt(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
-                   retain_context=False)
-
-
 def main():
     global chat
 
