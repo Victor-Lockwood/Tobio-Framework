@@ -75,6 +75,7 @@ if __name__ == '__main__':
 
     data.append({"role": "assistant", "content": agent_message})
 
+    #TODO: Use this to return selected tool when we get to functions instead
     sys.stdout.write(agent_message)
 
     f.seek(0)
