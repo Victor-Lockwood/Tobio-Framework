@@ -3,14 +3,11 @@ import sys
 import json
 from openai import OpenAI
 
-if __name__ == '__main__':
+def main():
     GPT_TOKEN = os.getenv("TOBIO")
     GPT_MODEL = "gpt-4-1106-vision-preview"
 
     json_file = 'conversation.json'
-    message = 'Not interested in the image, just showing you that as your current view.  Know anything cool?'
-
-    send_image = True
     n_images = 2
     client = OpenAI(api_key=GPT_TOKEN)
 
@@ -18,12 +15,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 1:
         json_file = sys.argv[1]
     if len(sys.argv) > 2:
-        message = sys.argv[2]
-    if len(sys.argv) > 3:
-        if sys.argv[3] != 'True' and sys.argv[3] != 'true':
-            send_image = False
-    if len(sys.argv) > 4:
-        n_images = int(sys.argv[4])
+        n_images = int(sys.argv[2])
 
     # Get current conversation messages, tack on the new one
     f = open(json_file, 'r+')
@@ -43,10 +35,14 @@ if __name__ == '__main__':
                     embedded_text = entry["content"][0]["text"]
                     data_to_send[i] = {"role": "user", "content": embedded_text}
 
+    #tools = get_tools()
+
     # Send it off, get a response
     response = client.chat.completions.create(
         model=GPT_MODEL,
-        messages=data_to_send
+        messages=data_to_send,
+        #tools=tools,
+        #tool_choice="auto"
     )
 
     agent_message = response.choices[0].message.content
@@ -62,3 +58,36 @@ if __name__ == '__main__':
     f.close()
 
     sys.exit(0)
+
+
+def get_tools():
+    tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": "stand",
+                "description": "Stand your robot body up.",
+                # "parameters": {
+                #     "type": "object",
+                #     "properties": {
+                #         "location": {
+                #             "type": "string",
+                #             "description": "The city and state, e.g. San Francisco, CA",
+                #         },
+                #         "format": {
+                #             "type": "string",
+                #             "enum": ["celsius", "fahrenheit"],
+                #             "description": "The temperature unit to use. Infer this from the users location.",
+                #         },
+                #     },
+                #     "required": ["location", "format"],
+                # },
+            }
+        }
+    ]
+
+    return tools
+
+
+if __name__ == '__main__':
+    main()
