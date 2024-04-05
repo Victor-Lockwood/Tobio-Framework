@@ -1,4 +1,3 @@
-import base64
 import os
 import sys
 import json
@@ -30,27 +29,6 @@ if __name__ == '__main__':
     f = open(json_file, 'r+')
     data = json.load(f)
 
-    # message_to_send = {"role": "user", "content": message}
-    #
-    # if send_image:
-    #     # Get the base64 encoded image
-    #     with open("capture.jpg", "rb") as image:
-    #         encoded_image = base64.b64encode(image.read()).decode("ascii")
-    #
-    #     image_url = "data:image/jpeg;base64," + encoded_image
-    #
-    #     message_to_send = {
-    #         "role": "user",
-    #         "content": [
-    #             {"type": "text", "text": message},
-    #             {
-    #                 "type": "image_url",
-    #                 "image_url": image_url
-    #             }
-    #         ]
-    #     }
-    #
-    # data.append(message_to_send)
     data_to_send = data.copy()
 
     # Clean out images from our data to send if specified
@@ -73,14 +51,14 @@ if __name__ == '__main__':
 
     agent_message = response.choices[0].message.content
 
-    data.append({"role": "assistant", "content": agent_message})
+    data_to_send.append({"role": "assistant", "content": agent_message})
 
     #TODO: Use this to return selected tool when we get to functions instead
     sys.stdout.write(agent_message)
 
     f.seek(0)
     f.truncate()
-    json.dump(data, f, indent=1)
+    json.dump(data_to_send, f, indent=1)
     f.close()
 
     sys.exit(0)

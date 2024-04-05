@@ -65,7 +65,7 @@ class SpeechDetectorModule(ALModule):
             return
         isRecording = True
 
-        path = "/home/nao/test.wav"
+        path = "/home/nao/recording.wav"
 
         # self.tts.say("Starting recording")
         print("Starting recording")
@@ -83,7 +83,7 @@ class SpeechDetectorModule(ALModule):
         memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
 
         # Process audio
-        script_path = os.path.join(os.getcwd(), '../Python3Scripts/main.py')
+        script_path = os.path.join(os.getcwd(), '../Python3Scripts/transcribe.py')
         exit_code = subprocess.call(['python3', script_path], shell=True)
 
         print("All done recording, saved to " + path)
@@ -101,7 +101,7 @@ def main():
         {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
                                       "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
                                       "controlled environment."
-        }
+         }
     )
 
     broker = ALBroker("broker", "0.0.0.0", 0, ROBOT_IP, ROBOT_PORT)
@@ -129,7 +129,7 @@ def main():
 
                 print("Event occurred: " + str(eventOccurred))
                 robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat, message=userMessage)
-                chat.sendToGpt(GPT_BASE_URL=GPT_BASE_URL, GPT_TOKEN=GPT_TOKEN, ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
+                chat.sendToGpt(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
                                retain_context=True)
                 eventOccurred = False
 
@@ -140,19 +140,21 @@ def main():
         broker.shutdown()
         sys.exit(0)
 
+
 def main_test():
     chat.messages = []
     chat.messages.append(
         {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
                                       "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
-                                      "controlled environment."
+                                      "controlled environment.  You are being sent images during every interaction - "
+                                      "do not  comment on them unless it is directly relevant to the conversation."
          }
     )
     chat.messages.append(
         {"role": "user", "content": "Hi!"}
     )
 
-    chat.sendToGpt("","","", "",True)
+    chat.sendToGpt("", "", True)
 
 
 if __name__ == "__main__":

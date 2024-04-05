@@ -20,7 +20,7 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
 
     print("Image taken.")
 
-    url = "data:image/jpeg;base64," + encoded_image
+    url = "data:image/jpeg;base64," + str(encoded_image)
 
     image_message = {
         "role": "user",
@@ -36,6 +36,7 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
     chat.messages.append(image_message)
 
     return encoded_image
+
 
 def transcribe_audio():
     f = open("transcription.txt")

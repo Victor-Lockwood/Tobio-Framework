@@ -52,19 +52,10 @@ class Chat:
         self.frequency_penalty = frequency_penalty
 
     # Make Tobio say something from GPT.
-    def sendToGpt(self, GPT_BASE_URL, GPT_TOKEN, ROBOT_IP, ROBOT_PORT, retain_context):
-        data = self.messages #json.dumps(self, cls=ModelJsonEncoder)
-        # r = requests.post(GPT_BASE_URL + "/chat/completions",
-        #                   data=data,
-        #                   headers={'Authorization': 'Bearer ' + GPT_TOKEN,
-        #                            'Content-Type': 'application/json'})
-        #
-        # response = json.loads(r.content)
-        #
-        # # Yucky but what're you gonna do
-        # # TODO: Handle case where he chooses a tool to use
-        # final_response = response["choices"][0]["message"]["content"].encode('ascii', 'ignore')
+    def sendToGpt(self, ROBOT_IP, ROBOT_PORT, retain_context):
+        data = self.messages
 
+        # Dump messages into file for processing on the GPT script side
         f = open('conversation.json', 'r+')
         f.seek(0)
         f.truncate()
@@ -75,10 +66,15 @@ class Chat:
         final_response = subprocess.check_output(['python3', script_path], shell=True)
         print(final_response)
 
-        # # Set the proxies for working with the robot
-        # # ALTextToSpeech for speaking, ALMotion for moving
-        # tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
-        # tts.say(final_response)
+        # Get the full results and load them into the current chat context
+        f = open('conversation.json', 'r+')
+        self.messages = json.load(f)
+        f.close()
+
+        # Set the proxies for working with the robot
+        # ALTextToSpeech for speaking, ALMotion for moving
+        tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
+        tts.say(final_response)
 
         # Add the new message into the list if we aren't in debug
         # This is to save on tokens for testing.
