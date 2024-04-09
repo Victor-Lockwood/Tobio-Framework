@@ -22,6 +22,8 @@ class Chat:
     def __init__(self, model="gpt-4-vision-preview", temperature=0, top_p=1, n=1, stream=False, max_tokens=250,
                  presence_penalty=0, frequency_penalty=0):
         self.messages = None
+
+        # TODO: I swear this worked with plain API calls...
     #     self.tools = [
     #     {
     #         "type": "function",
@@ -41,6 +43,7 @@ class Chat:
     #         },
     #     }
     # ]
+
         self.model = model
         #self.tool_choice = "auto" #{"type": "function", "function": {"name": "speak"}}
         self.temperature = temperature

@@ -4,6 +4,8 @@ import subprocess
 
 from naoqi import ALProxy
 
+acceptable_postures = ["StandInit", "SitRelax", "StandZero", "Stand", "Crouch", "Sit"]
+
 
 def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
     camera = ALProxy("ALPhotoCapture", ROBOT_IP, ROBOT_PORT)
@@ -48,3 +50,47 @@ def transcribe_audio():
         user_message += line
 
     return user_message
+
+
+# TODO: Consider different stiffnesses
+# Stiffness 1.0: Full torque
+# Stiffness 0.0: Free joint
+def change_posture(posture_proxy, posture):
+    if is_acceptable_posture(posture):
+        posture_proxy.goToPosture(posture, 1.0)
+        return True
+    else:
+        return False
+
+
+# TODO: See if y axis will make him turn or just side step
+def move_simple(move_proxy, command):
+    if command == "turn_right":
+        move(move_proxy, 0, 0, -1.75)
+    elif command == "turn_left":
+        move(move_proxy, 0, 0, 1.75)
+    elif command == "forward":
+        move(move_proxy, 1, 0, 0)
+    elif command == "backward":
+        move(move_proxy, -1, 0, 0)
+
+
+
+# TODO: I think theta is the direction it turns?
+# 90 degrees is about 1.75 radians (turn left)
+# Clockwise, go negative (turn right)
+def move(move_proxy, x, y, theta):
+    # move_proxy.wakeUp()
+    move_proxy.moveInit()
+    move_proxy.move(x, y, theta)
+    move_proxy.waitUntilMoveIsFinished()
+    # move_proxy.rest()
+
+    return True
+
+
+def is_acceptable_posture(posture):
+    if posture in acceptable_postures:
+        return True
+    else:
+        return False
