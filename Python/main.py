@@ -27,7 +27,6 @@ transcriptionToSend = False
 chat = OpenAIModels.Chat(max_tokens=100)
 
 
-# TODO: Choregraphe scripts indicate that proxies can be stuffed in local functions instead of needing to be available globally - consider breaking this out
 class SpeechDetectorModule(ALModule):
     """
     Module for SpeechDetection.  Takes up space so just collapse it if necessary.
@@ -142,21 +141,14 @@ def main():
 
 
 def main_test():
-    chat.messages = []
-    chat.messages.append(
-        {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
-                                      "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
-                                      "controlled environment.  You are being sent images during every interaction - "
-                                      "do not  comment on them unless it is directly relevant to the conversation."
-         }
-    )
-    chat.messages.append(
-        {"role": "user", "content": "Hi!"}
-    )
+    motionProxy  = ALProxy("ALMotion", ROBOT_IP, ROBOT_PORT)
+    postureProxy = ALProxy("ALRobotPosture", ROBOT_IP, ROBOT_PORT)
 
-    chat.sendToGpt("", "", True)
+    # robot_functions.move_simple(motionProxy, "turn_left")
+    robot_functions.change_posture(postureProxy, "Crouch")
+
 
 
 if __name__ == "__main__":
-    main()
-    # main_test()
+    # main()
+    main_test()

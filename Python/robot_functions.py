@@ -1,4 +1,5 @@
 import base64
+import math
 import os
 import subprocess
 
@@ -66,9 +67,9 @@ def change_posture(posture_proxy, posture):
 # TODO: See if y axis will make him turn or just side step
 def move_simple(move_proxy, command):
     if command == "turn_right":
-        move(move_proxy, 0, 0, -1.75)
+        move(move_proxy, 0, 0, math.radians(-90))
     elif command == "turn_left":
-        move(move_proxy, 0, 0, 1.75)
+        move(move_proxy, 0, 0, math.radians(90))
     elif command == "forward":
         move(move_proxy, 1, 0, 0)
     elif command == "backward":
@@ -80,11 +81,11 @@ def move_simple(move_proxy, command):
 # 90 degrees is about 1.75 radians (turn left)
 # Clockwise, go negative (turn right)
 def move(move_proxy, x, y, theta):
-    # move_proxy.wakeUp()
+    move_proxy.wakeUp()
     move_proxy.moveInit()
-    move_proxy.move(x, y, theta)
+    move_proxy.moveTo(x, y, theta)
     move_proxy.waitUntilMoveIsFinished()
-    # move_proxy.rest()
+
 
     return True
 
