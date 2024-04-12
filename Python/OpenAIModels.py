@@ -24,28 +24,28 @@ class Chat:
         self.messages = None
 
         # TODO: I swear this worked with plain API calls...
-    #     self.tools = [
-    #     {
-    #         "type": "function",
-    #         "function": {
-    #             "name": "talkAboutPicture",
-    #             "description": "Tell me about a picture",
-    #             "parameters": {
-    #                 "type": "object",
-    #                 "properties": {
-    #                     "verbalOutput": {
-    #                         "type": "string",
-    #                         "description": "What you want to say",
-    #                     }
-    #                 },
-    #                 "required": ["verbalOutput"],
-    #             },
-    #         },
-    #     }
-    # ]
+        #     self.tools = [
+        #     {
+        #         "type": "function",
+        #         "function": {
+        #             "name": "talkAboutPicture",
+        #             "description": "Tell me about a picture",
+        #             "parameters": {
+        #                 "type": "object",
+        #                 "properties": {
+        #                     "verbalOutput": {
+        #                         "type": "string",
+        #                         "description": "What you want to say",
+        #                     }
+        #                 },
+        #                 "required": ["verbalOutput"],
+        #             },
+        #         },
+        #     }
+        # ]
 
         self.model = model
-        #self.tool_choice = "auto" #{"type": "function", "function": {"name": "speak"}}
+        # self.tool_choice = "auto" #{"type": "function", "function": {"name": "speak"}}
         self.temperature = temperature
         self.top_p = top_p
         self.n = n
@@ -69,21 +69,29 @@ class Chat:
         final_response = subprocess.check_output(['python3', script_path], shell=True)
         print(final_response)
 
+        try:
+            requested_action = json.loads(final_response)
+        except:
+            self.messages.append({"role": "user", "content": "That was not valid JSON in the format requested, please regenerate.  Do not apologize."})
+            self.sendToGpt(ROBOT_IP, ROBOT_PORT, True)
+            return
+
         # Get the full results and load them into the current chat context
         f = open('conversation.json', 'r+')
         self.messages = json.load(f)
         f.close()
 
-        # Set the proxies for working with the robot
-        # ALTextToSpeech for speaking, ALMotion for moving
-        tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
-        tts.say(final_response)
+        if requested_action["function"] == "speak":
+            # Set the proxies for working with the robot
+            # ALTextToSpeech for speaking, ALMotion for moving
+            tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
+            tts.say(requested_action["text"].encode('ascii', 'ignore'))
 
-        # Add the new message into the list if we aren't in debug
-        # This is to save on tokens for testing.
-        if not retain_context:
-            new_message = {"role": "assistant", "content": final_response}
-            self.messages.append(new_message)
+        # # Add the new message into the list if we aren't in debug
+        # # This is to save on tokens for testing.
+        # if not retain_context:
+        #     new_message = {"role": "assistant", "content": final_response}
+        #     self.messages.append(new_message)
 
 
 # Need this to pass into json.dumps() to get JSON version of our objects

@@ -95,12 +95,17 @@ class SpeechDetectorModule(ALModule):
 def main():
     global chat
 
+    system_prompt = ""
+    with open('text_system_prompt.txt') as f:
+        line = f.readline()
+        while line:
+            system_prompt += line
+            line = f.readline()
+
+
     chat.messages = []
     chat.messages.append(
-        {"role": "system", "content": "You are a robot named Tobio. Keep your answers brief unless you "
-                                      "REALLY want to say more.  Pretend you have autonomy.  You're in a safe and "
-                                      "controlled environment."
-         }
+        { "role": "system", "content": system_prompt }
     )
 
     broker = ALBroker("broker", "0.0.0.0", 0, ROBOT_IP, ROBOT_PORT)
@@ -150,5 +155,5 @@ def main_test():
 
 
 if __name__ == "__main__":
-    # main()
-    main_test()
+    main()
+    # main_test()
