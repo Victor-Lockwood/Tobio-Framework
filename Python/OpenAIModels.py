@@ -6,6 +6,8 @@ from json import JSONEncoder
 import requests
 from naoqi import ALProxy
 
+import robot_functions
+
 
 # Body for a completion request.
 class Completion:
@@ -81,11 +83,21 @@ class Chat:
         self.messages = json.load(f)
         f.close()
 
-        if requested_action["function"] == "speak":
+        function = requested_action["function"].encode('ascii', 'ignore').lower()
+
+        # Execute the requested action
+        if function == "speak":
             # Set the proxies for working with the robot
             # ALTextToSpeech for speaking, ALMotion for moving
             tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
             tts.say(requested_action["text"].encode('ascii', 'ignore'))
+        elif function == "change_posture":
+            posture_proxy = ALProxy("ALRobotPosture", ROBOT_IP, ROBOT_PORT)
+            robot_functions.change_posture(posture_proxy, requested_action["posture"].encode('ascii', 'ignore'))
+        elif function == "move":
+            motion_proxy = ALProxy("ALMotion", ROBOT_IP, ROBOT_PORT)
+            robot_functions.move_simple(motion_proxy, requested_action["movement_position"].encode('ascii', 'ignore'))
+
 
         # # Add the new message into the list if we aren't in debug
         # # This is to save on tokens for testing.

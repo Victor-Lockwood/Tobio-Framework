@@ -71,13 +71,11 @@ def move_simple(move_proxy, command):
     elif command == "turn_left":
         move(move_proxy, 0, 0, math.radians(90))
     elif command == "forward":
-        move(move_proxy, 1, 0, 0)
+        move(move_proxy, 0.1, 0, 0)
     elif command == "backward":
-        move(move_proxy, -1, 0, 0)
+        move(move_proxy, -0.1, 0, 0)
 
 
-
-# TODO: I think theta is the direction it turns?
 # 90 degrees is about 1.75 radians (turn left)
 # Clockwise, go negative (turn right)
 def move(move_proxy, x, y, theta):

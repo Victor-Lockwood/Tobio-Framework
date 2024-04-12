@@ -3,6 +3,7 @@ import sys
 import json
 from openai import OpenAI
 
+
 def main():
     GPT_TOKEN = os.getenv("TOBIO")
     GPT_MODEL = "gpt-4-1106-vision-preview"
@@ -35,21 +36,16 @@ def main():
                     embedded_text = entry["content"][0]["text"]
                     data_to_send[i] = {"role": "user", "content": embedded_text}
 
-    #tools = get_tools()
-
     # Send it off, get a response
     response = client.chat.completions.create(
         model=GPT_MODEL,
-        messages=data_to_send,
-        #tools=tools,
-        #tool_choice="auto"
+        messages=data_to_send
     )
 
     agent_message = response.choices[0].message.content
 
     data_to_send.append({"role": "assistant", "content": agent_message})
 
-    #TODO: Use this to return selected tool when we get to functions instead
     sys.stdout.write(agent_message)
 
     f.seek(0)
@@ -58,35 +54,6 @@ def main():
     f.close()
 
     sys.exit(0)
-
-
-def get_tools():
-    tools = [
-        {
-            "type": "function",
-            "function": {
-                "name": "stand",
-                "description": "Stand your robot body up.",
-                # "parameters": {
-                #     "type": "object",
-                #     "properties": {
-                #         "location": {
-                #             "type": "string",
-                #             "description": "The city and state, e.g. San Francisco, CA",
-                #         },
-                #         "format": {
-                #             "type": "string",
-                #             "enum": ["celsius", "fahrenheit"],
-                #             "description": "The temperature unit to use. Infer this from the users location.",
-                #         },
-                #     },
-                #     "required": ["location", "format"],
-                # },
-            }
-        }
-    ]
-
-    return tools
 
 
 if __name__ == '__main__':
