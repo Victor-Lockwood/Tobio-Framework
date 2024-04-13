@@ -8,20 +8,23 @@ from naoqi import ALProxy
 acceptable_postures = ["StandInit", "SitRelax", "StandZero", "Stand", "Crouch", "Sit"]
 
 
-def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
+def retrieve_recording_and_photo():
+    script_path = os.path.join(os.getcwd(), '../Python3Scripts/retrieve_files.py')
+    exit_code = subprocess.call(['python3', script_path], shell=True)
+
+
+def take_picture(ROBOT_IP, ROBOT_PORT):
+    print('Taking picture...')
     camera = ALProxy("ALPhotoCapture", ROBOT_IP, ROBOT_PORT)
-    tts = ALProxy("ALTextToSpeech", ROBOT_IP, ROBOT_PORT)
     camera.setResolution(2)
     camera.setPictureFormat("jpg")
     camera.takePicture("/home/nao/", "capture", True)
+    print("Image taken.")
 
-    script_path = os.path.join(os.getcwd(), '../Python3Scripts/photo_retrieval.py')
-    exit_code = subprocess.call(['python3', script_path], shell=True)
 
+def add_picture_to_chat(chat, message):
     with open("capture.jpg", "rb") as image:
         encoded_image = base64.b64encode(image.read())
-
-    print("Image taken.")
 
     url = "data:image/jpeg;base64," + str(encoded_image)
 
@@ -42,6 +45,13 @@ def take_picture(ROBOT_IP, ROBOT_PORT, chat, message):
 
 
 def transcribe_audio():
+    # Process audio
+    print("Transcribing.")
+    script_path = os.path.join(os.getcwd(), '../Python3Scripts/transcribe.py')
+    exit_code = subprocess.call(['python3', script_path], shell=True)
+
+    print("Transcription finished.")
+
     f = open("transcription.txt")
     lines = f.readlines()
 
@@ -83,7 +93,6 @@ def move(move_proxy, x, y, theta):
     move_proxy.moveInit()
     move_proxy.moveTo(x, y, theta)
     move_proxy.waitUntilMoveIsFinished()
-
 
     return True
 

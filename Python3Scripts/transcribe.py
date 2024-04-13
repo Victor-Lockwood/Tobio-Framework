@@ -1,6 +1,5 @@
-import whisper
+from faster_whisper import WhisperModel
 import os
-import paramiko
 
 ROBOT_IP = "Tobio.local"
 ROBOT_PASS = os.getenv("TOBIO_PASS")
@@ -14,19 +13,16 @@ if __name__ == '__main__':
     # Get the file
     local_path = os.getcwd() + "\\recording.wav"
 
-    ssh = paramiko.SSHClient()
-    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    ssh.connect(ROBOT_IP, username="nao", password=ROBOT_PASS)
-    sftp = ssh.open_sftp()
-    sftp.get(ROBOT_FILE_PATH, local_path)
-
-    model = whisper.load_model("medium", device="cuda")
+    model = WhisperModel("medium.en", device="cuda", compute_type="float32")
     path = os.path.join(os.getcwd(), local_path)
-    result = model.transcribe(path)
+    result, _ = model.transcribe(path)
     f = open("transcription.txt", "w")
-    transcription = result["text"]
+    transcription_list = list(result)  # result["text"]
+
+    transcription = ""
+    for line in transcription_list:
+        transcription += line.text
+
     f.write(transcription)
     print(transcription)
     f.close()
-    ssh.close()
-

@@ -76,17 +76,14 @@ class SpeechDetectorModule(ALModule):
             time.sleep(2)
 
         self.recorder.stopMicrophonesRecording()
+        print("All done recording, saving to " + path)
 
         global memory
         # Unsubscribe so we don't have this running twice at once
-        memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
-
-        # Process audio
-        script_path = os.path.join(os.getcwd(), '../Python3Scripts/transcribe.py')
-        exit_code = subprocess.call(['python3', script_path], shell=True)
-
-        print("All done recording, saved to " + path)
-        memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
+        # memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
+        #
+        #
+        # memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
         isRecording = False
         eventOccurred = True
         transcriptionToSend = True
@@ -119,25 +116,27 @@ def main():
     # Event loop
     try:
         while True:
-            userMessage = ""
+            if not eventOccurred:
+                continue
+
             if eventOccurred:
+                print("Event occurred: " + str(eventOccurred))
                 if transcriptionToSend:
                     global memory
                     # Unsubscribe so we don't have this running twice at once
                     memory.unsubscribeToEvent("SoundDetected", "SpeechDetector")
 
-                    userMessage = robot_functions.transcribe_audio()
+                    robot_functions.take_picture(ROBOT_IP, ROBOT_PORT)
+                    robot_functions.retrieve_recording_and_photo()
+                    user_message = robot_functions.transcribe_audio()
+                    robot_functions.add_picture_to_chat(chat, user_message)
 
                     transcriptionToSend = False
                     memory.subscribeToEvent("SoundDetected", "SpeechDetector", "onSpeechDetected")
 
-                print("Event occurred: " + str(eventOccurred))
-                robot_functions.take_picture(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT, chat=chat, message=userMessage)
                 chat.sendToGpt(ROBOT_IP=ROBOT_IP, ROBOT_PORT=ROBOT_PORT,
                                retain_context=True)
                 eventOccurred = False
-
-            time.sleep(1)
 
     except KeyboardInterrupt:
         print("Interrupted by user, shutting down")
