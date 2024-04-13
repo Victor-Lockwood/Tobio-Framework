@@ -66,9 +66,12 @@ def transcribe_audio():
 # TODO: Consider different stiffnesses
 # Stiffness 1.0: Full torque
 # Stiffness 0.0: Free joint
-def change_posture(posture_proxy, posture):
+def change_posture(posture_proxy, posture, motion_proxy=None):
     if is_acceptable_posture(posture):
         posture_proxy.goToPosture(posture, 1.0)
+
+        if motion_proxy and posture.lower() == "crouch":
+            motion_proxy.rest()
         return True
     else:
         return False

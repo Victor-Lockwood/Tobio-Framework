@@ -93,7 +93,13 @@ class Chat:
             tts.say(requested_action["text"].encode('ascii', 'ignore'))
         elif function == "change_posture":
             posture_proxy = ALProxy("ALRobotPosture", ROBOT_IP, ROBOT_PORT)
-            robot_functions.change_posture(posture_proxy, requested_action["posture"].encode('ascii', 'ignore'))
+            posture = requested_action["posture"].encode('ascii', 'ignore')
+
+            if posture.lower() == "crouch":
+                motion_proxy = ALProxy("ALMotion", ROBOT_IP, ROBOT_PORT)
+                robot_functions.change_posture(posture_proxy, posture, motion_proxy)
+            else:
+                robot_functions.change_posture(posture_proxy, posture, None)
         elif function == "move":
             motion_proxy = ALProxy("ALMotion", ROBOT_IP, ROBOT_PORT)
             robot_functions.move_simple(motion_proxy, requested_action["movement_position"].encode('ascii', 'ignore'))

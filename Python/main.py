@@ -99,10 +99,9 @@ def main():
             system_prompt += line
             line = f.readline()
 
-
     chat.messages = []
     chat.messages.append(
-        { "role": "system", "content": system_prompt }
+        {"role": "system", "content": system_prompt}
     )
 
     broker = ALBroker("broker", "0.0.0.0", 0, ROBOT_IP, ROBOT_PORT)
@@ -142,15 +141,6 @@ def main():
         print("Interrupted by user, shutting down")
         broker.shutdown()
         sys.exit(0)
-
-
-def main_test():
-    motionProxy  = ALProxy("ALMotion", ROBOT_IP, ROBOT_PORT)
-    postureProxy = ALProxy("ALRobotPosture", ROBOT_IP, ROBOT_PORT)
-
-    # robot_functions.move_simple(motionProxy, "turn_left")
-    robot_functions.change_posture(postureProxy, "Crouch")
-
 
 
 if __name__ == "__main__":
