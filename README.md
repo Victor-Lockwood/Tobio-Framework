@@ -1,7 +1,7 @@
 # Tobio Framework
 This code was created to incorporate the use of LLMs with old Nao robot models, specifically the V4.  It was originally built to work with GPT-4 Turbo Vision, but as of now the GPT-4 models appear to all be deprecated and discontinued.  I am unsure if the code as it currently stands can be easily modified to use modern models, as the API has most certainly changed.  The same goes for Whisper transcription.
 
-This served as the basis of my capstone work during my undergrad at SUNY Oswego, and you can read more about the process of fixing the robots used for this project, the video of the presentation I gave and the accompanying poster from the links available on [my website](victor-lockwood.github.io).
+This served as the basis of my capstone work during my undergrad at SUNY Oswego, and you can read more about the process of fixing the robots used for this project, the video of the presentation I gave and the accompanying poster from the links available on [my website](https://victor-lockwood.github.io).
 
 ## Requirements
 - Python 2.7
