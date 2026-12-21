@@ -10,7 +10,7 @@ This served as the basis of my capstone work during my undergrad at SUNY Oswego,
 ## Implementation Details
 The only Python SDK available for the Nao V4 is for Python 2.7, a very, very old version of Python that is not compatible with most modern libraries.  Because of this, I had to get creative.  The main driving program is written in Python 2.7, and anything that required a Python 3 library was called as a subprocess in a separate Python 3 script.  GPT conversations were saved as a JSON file by the driving script and then read by the Python 3 script to send off to GPT, which saved the conversation as a JSON file once again and was read back into the driving program for processing with the robot.
 
-The verbal speech loop was handled by raising a SoundDetected event on the robot, which started an audio recording that stopped once a specified amount of time passed.  Transcription was handled by a separate Python 3 script as well.
+The verbal speech loop was handled by raising a SoundDetected event on the robot, which started an audio recording that stopped once sound activity was no longer detected and a specified amount of time passed.  Transcription was handled by a separate Python 3 script as well.
 
 The robot could speak to the user as well as change posture and move around when asked.  Overall simple, but working with LLMs and robotics was still relatively new at the time.
 
